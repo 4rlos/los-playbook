@@ -44,8 +44,37 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
 .links{display:none}
 .board a{cursor:default}
 .board a:hover{transform:none}
-.road{display:flex;gap:6px;align-items:center;font-size:.92rem;color:var(--ink);white-space:nowrap}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:14px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.chip{font:600 .92rem var(--body);background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:38px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+
+.lib{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:6px}
+.lib h3{margin:0 0 6px}
+.libRow{display:flex;align-items:center;gap:8px;padding:5px 0}
+.libRow label{flex:1;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.95rem}
+.libRow input[type=number]{width:92px;min-height:38px;padding:6px 8px}
+.tag{font:700 .7rem/1 var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--panel2);border-radius:6px;padding:3px 6px}
+
+.catRow .head input[type=number]{width:96px;min-height:34px;padding:4px 8px;font-size:.92rem}
+.catRow .meta{display:flex;align-items:center;gap:6px}
+.groupLbl{font:700 .8rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:16px 0 0}
+.groupLbl:first-child{margin-top:0}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);min-height:74px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.tile:hover{border-color:var(--blue)}
+.tile b{font:700 1.05rem/1.15 var(--head);letter-spacing:.01em}
+.tile small{color:var(--muted);font-size:.82rem}
+.tile small.warn{color:var(--warn)} .tile small.bad{color:var(--bad)}
+.tile.open{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent);cursor:default}
+.tile form{display:flex;flex-direction:column;gap:6px}
+.tile form input[type=number]{width:100%}
+.tile .row2{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.tile label{display:flex;gap:6px;align-items:center;font-size:.85rem}
+.tile .btn{min-height:38px;padding:0 12px}
+.more{margin-top:12px}
 </style>
 </head>
 <body data-page="home">
@@ -58,7 +87,7 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
     <h1>Your money game plan</h1>
     <p class="lead">Between practice, travel and class, most student-athletes don't have time for a job, so money gets tight. Put in what you have and what you spend each month. Playbook shows what's left and warns you before you go over.</p>
     <div class="cta">
-      <a class="btn red" href="#setup">Set up my budget</a>
+      <a class="btn red" href="#setup" id="ctaMain">Set up my budget</a>
       <a class="btn" href="#log">Log a purchase</a>
     </div>
 
@@ -89,48 +118,76 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
     <b>Month</b> <input type="month" id="monthPick">
     <b>School</b> <select id="schoolPick" aria-label="School colors"></select>
     <span id="customColors" hidden><input type="color" id="c1" aria-label="Main color"><input type="color" id="c2" aria-label="Accent color"></span>
-    <span class="meta">Income and limits repeat every month. Purchases count in the month they happened.</span>
+  </div>
+
+  <div class="card" id="quick" style="margin-bottom:14px;text-align:center;padding:30px 20px">
+    <h2 style="font-size:1.9rem;margin-bottom:6px">How much money do you have each month?</h2>
+    <p class="meta" style="margin:0 auto 16px;max-width:520px">Stipend, NIL, job, family, all of it together. Playbook builds a full athlete budget from that one number. You can change anything after.</p>
+    <form id="quickForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <input type="number" id="quickAmt" min="1" step="1" placeholder="$ per month" required style="width:180px;font-size:1.2rem">
+      <button class="btn red" style="background:var(--accent);color:var(--on-accent,#fff)">Build my budget</button>
+    </form>
+    <button class="ghost" id="manualBtn" style="margin-top:14px">I'd rather set it up myself</button>
   </div>
 
   <div class="grid g2" id="setup">
     <div class="card">
       <h2>1. Money coming in</h2>
+      <p class="meta" style="margin-top:0">Tap what you get each month, then type the amount.</p>
+      <div class="chips" id="incomeChips"></div>
       <ul class="list" id="incomeList"></ul>
       <form class="row" id="incomeForm">
-        <input class="grow" name="name" placeholder="Stipend, NIL, summer job, family" required>
-        <input name="amount" type="number" step="0.01" min="0" placeholder="$ / month" required>
+        <input class="grow" name="name" id="incomeName" placeholder="Where it comes from" required>
+        <input name="amount" id="incomeAmt" type="number" step="0.01" min="0" placeholder="$ / month" required>
         <button class="btn">Add</button>
       </form>
     </div>
+
     <div class="card">
-      <h2>2. Spending limits</h2>
-      <div id="catList"></div>
-      <form class="row" id="catForm">
-        <input class="grow" name="name" placeholder="Groceries, rent, gas, gear" required>
-        <input name="limit" type="number" step="0.01" min="0" placeholder="$ limit" required>
-        <button class="btn">Add</button>
-      </form>
-      <button class="ghost" id="starterBtn" style="margin-top:10px">Use starter categories for athletes</button>
+      <h2>2. Your spending plan</h2>
+      <div id="planWrap"></div>
     </div>
+  </div>
+
+  <div class="card" style="margin-top:14px" id="pickCard">
+    <h2 id="pickTitle">Pick what you spend money on</h2>
+    <p class="meta" style="margin-top:0">Check everything that applies and change the monthly amounts to fit you. Things marked <span class="tag">bill</span> are the same every month, so Playbook counts them for you automatically.</p>
+    <div class="lib" id="lib"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="libAdd">Add to my plan</button>
+      <button class="ghost" id="libClose" hidden>Done</button>
+    </div>
+    <form class="row" id="catForm" style="margin-top:14px">
+      <input class="grow" name="name" placeholder="Something else? Name it" required>
+      <input name="limit" type="number" step="0.01" min="0" placeholder="$ / month" required>
+      <label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="fixed" value="1"> Same every month (bill)</label>
+      <button class="btn alt">Add</button>
+    </form>
   </div>
 
   <div class="card" style="margin-top:14px" id="log">
     <h2>3. Log what you spend</h2>
-    <form class="row" id="txForm" style="margin-top:0">
-      <input name="date" type="date" required>
-      <input class="grow" name="desc" placeholder="What was it?" required>
-      <input name="amount" type="number" step="0.01" min="0" placeholder="$" required>
-      <select name="cat" id="txCat" required></select>
-      <label class="road"><input type="checkbox" name="road" value="1"> Road trip</label>
-      <button class="btn">Log it</button>
-    </form>
-    <ul class="list" id="txList" style="margin-top:10px"></ul>
+    <p class="meta" style="margin-top:0">Tap a category, type the amount, hit Enter. Bills are already counted.</p>
+    <div class="tiles" id="tiles"></div>
+    <details class="more">
+      <summary>Log an older purchase or add a note</summary>
+      <form class="row" id="txForm">
+        <input name="date" type="date" required>
+        <input class="grow" name="desc" placeholder="What was it?">
+        <input name="amount" type="number" step="0.01" min="0" placeholder="$" required>
+        <select name="cat" id="txCat" required></select>
+        <label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="road" value="1"> Road trip</label>
+        <button class="btn">Log it</button>
+      </form>
+    </details>
+    <h3 style="margin-top:18px">This month</h3>
+    <ul class="list" id="txList"></ul>
   </div>
 
   <div class="why">
     <div class="card">
       <h3>Why it's built for athletes</h3>
-      <p class="meta" style="margin:0">Starter categories cover the things athletes actually spend on, like food on road trips and gear and recovery. Tag a purchase as a road trip to see how much away games cost you each month. Pick your school at the top and the planner switches to your school colors.</p>
+      <p class="meta" style="margin:0">The categories cover what athletes actually spend on, like food on road trips, gear and recovery. Tag a purchase as a road trip to see how much away games cost you each month. Pick your school at the top and the planner switches to your school colors.</p>
     </div>
     <div class="card">
       <h3>Warnings before you go over</h3>
@@ -158,24 +215,107 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
 (function(){
   var S=PB.state, $=PB.$, esc=PB.esc, money=PB.money;
   var month=PB.todayISO().slice(0,7);
-  var STARTER=[["Rent and utilities",600],["Groceries",200],["Eating out",100],["Road trip food",75],["Gas and rides",60],["Gear and recovery",40],["Phone",40],["Fun",80]];
+  var openTile=null, pickerOpen=false, manual=false;
+
+  // name, monthly amount, group, bill (same every month), checked by default
+  var LIB=[
+    ["Rent",600,"Housing",1,1],["Utilities",60,"Housing",1,0],["Internet",30,"Housing",1,0],
+    ["Groceries",200,"Food",0,1],["Eating out",100,"Food",0,1],["Road trip food",75,"Food",0,1],["Coffee and snacks",40,"Food",0,0],
+    ["Gas",60,"Getting around",0,1],["Uber and Lyft",30,"Getting around",0,0],["Car insurance",100,"Getting around",1,0],["Parking",20,"Getting around",0,0],["Trips home",50,"Getting around",0,0],
+    ["Phone",40,"Bills",1,1],["Subscriptions (Spotify, Netflix)",20,"Bills",1,1],
+    ["Gear and cleats",40,"Athlete",0,1],["Recovery and supplements",30,"Athlete",0,1],["Extra training",25,"Athlete",0,0],
+    ["Books and supplies",30,"School",0,0],["Tech and laptop",20,"School",0,0],
+    ["Clothes",40,"Personal",0,0],["Haircuts and personal care",30,"Personal",0,1],["Health and copays",20,"Personal",0,0],
+    ["Going out",60,"Fun",0,1],["Dates",40,"Fun",0,0],["Gifts",20,"Fun",0,0],
+    ["Savings",50,"Savings",1,1]
+  ];
+  var GROUPS=["Housing","Food","Getting around","Bills","Athlete","School","Personal","Fun","Savings","Other"];
+  var INCOME=["Scholarship stipend","Cost of attendance","NIL deal","Part-time job","Family","Summer savings"];
 
   function catName(id){ var c=S.cats.find(function(c){return c.id===id;}); return c?c.name:"Uncategorized"; }
-  function pct(c){ return c.limit>0 ? Math.round(PB.spent(month,c.id)/c.limit*100) : 0; }
+  function txSpent(c){ return PB.spent(month,c.id); }
+  function catSpent(c){ return (c.fixed?(+c.limit||0):0)+txSpent(c); }
+  function totalSpent(){ return S.cats.reduce(function(a,c){return a+(c.fixed?(+c.limit||0):0);},0)+PB.spent(month); }
+  function pct(c){ return c.limit>0 ? Math.round(catSpent(c)/c.limit*100) : 0; }
   function level(p){ return p>100?"bad":(p>=85?"warn":""); }
-  function catRow(c){
-    var s=PB.spent(month,c.id), p=pct(c), cls=level(p);
-    return '<div class="cat"><div class="head"><span>'+esc(c.name)+(cls==="bad"?'<span class="pill bad">over</span>':cls==="warn"?'<span class="pill warn">close</span>':'')+'</span>'+
-      '<span class="meta">'+money(s)+' / '+money(c.limit)+' <button class="x" data-del="cats:'+c.id+'" title="Remove">✕</button></span></div>'+
-      '<div class="bar"><i class="'+cls+'" style="width:'+Math.min(p,100)+'%"></i></div></div>';
+  function has(name){ return S.cats.some(function(c){return c.name.toLowerCase()===name.toLowerCase();}); }
+
+  // ---------- picker (category library) ----------
+  function renderLib(){
+    var html=GROUPS.map(function(g){
+      var rows=LIB.filter(function(l){return l[2]===g && !has(l[0]);});
+      if(!rows.length) return "";
+      return '<div><h3>'+g+'</h3>'+rows.map(function(l){
+        var i=LIB.indexOf(l), first=!S.cats.length;
+        return '<div class="libRow"><label><input type="checkbox" data-lib="'+i+'"'+(first&&l[4]?" checked":"")+'> '+esc(l[0])+(l[3]?' <span class="tag">bill</span>':'')+'</label>'+
+          '<input type="number" min="0" step="1" value="'+l[1]+'" data-libamt="'+i+'" aria-label="Monthly amount for '+esc(l[0])+'"></div>';
+      }).join("")+'</div>';
+    }).join("");
+    $("lib").innerHTML = html || '<div class="empty">You\'ve added everything on the list. Add your own below.</div>';
+    $("libAdd").style.display = html ? "" : "none";
+  }
+
+  // ---------- plan (categories with bars) ----------
+  function renderPlan(){
+    if(!S.cats.length){
+      $("planWrap").innerHTML='<div class="empty">No plan yet. Pick what you spend money on below and hit <b>Add to my plan</b>.</div>';
+      return;
+    }
+    var planned=S.cats.reduce(function(a,c){return a+(+c.limit||0);},0), inc=PB.incomeTotal();
+    var html='<div class="meta" style="margin-bottom:6px">Planned: <b>'+money(planned)+'</b> of '+money(inc)+' coming in'+
+      (inc && planned>inc?' · <span class="bad">plan is '+money(planned-inc)+' more than you have</span>':'')+'</div>';
+    GROUPS.forEach(function(g){
+      var cats=S.cats.filter(function(c){ return (c.group||"Other")===g; });
+      if(!cats.length) return;
+      html+='<div class="groupLbl">'+g+'</div>';
+      cats.forEach(function(c){
+        var s=catSpent(c), p=pct(c), cls=c.fixed?"":level(p);
+        html+='<div class="cat catRow"><div class="head"><span>'+esc(c.name)+
+          (c.fixed?'<span class="pill">bill · auto</span>':cls==="bad"?'<span class="pill bad">over</span>':cls==="warn"?'<span class="pill warn">close</span>':'')+'</span>'+
+          '<span class="meta">'+(c.fixed?'':money(s)+' of ')+'<input type="number" min="0" step="1" value="'+(+c.limit||0)+'" data-limit="'+c.id+'" aria-label="Monthly limit for '+esc(c.name)+'">'+
+          '<button class="x" data-del="cats:'+c.id+'" title="Remove">✕</button></span></div>'+
+          '<div class="bar"><i class="'+cls+'" style="width:'+(c.fixed?100:Math.min(p,100))+'%"></i></div></div>';
+      });
+    });
+    html+='<button class="ghost" id="openPicker" style="margin-top:12px">+ Add more categories</button>';
+    $("planWrap").innerHTML=html;
+    $("openPicker").onclick=function(){ pickerOpen=true; render(); $("pickCard").scrollIntoView({behavior:"smooth"}); };
+  }
+
+  // ---------- quick log tiles ----------
+  function renderTiles(){
+    var cats=S.cats.filter(function(c){return !c.fixed;});
+    if(!cats.length){ $("tiles").innerHTML='<div class="empty">Add your spending plan first, then your categories show up here.</div>'; return; }
+    $("tiles").innerHTML=cats.map(function(c){
+      var left=c.limit-txSpent(c), p=pct(c), cls=level(p);
+      if(openTile===c.id){
+        return '<div class="tile open"><b>'+esc(c.name)+'</b><form data-quick="'+c.id+'">'+
+          '<input type="number" step="0.01" min="0" placeholder="$ amount" required aria-label="Amount">'+
+          '<input type="text" placeholder="Note (optional)" aria-label="Note">'+
+          '<div class="row2"><label><input type="checkbox"> Road trip</label><button class="btn">Add</button></div></form></div>';
+      }
+      return '<button class="tile" data-tile="'+c.id+'"><b>'+esc(c.name)+'</b><small class="'+cls+'">'+(left>=0?money(left)+' left':money(-left)+' over')+'</small></button>';
+    }).join("");
+    var f=document.querySelector("form[data-quick]");
+    if(f){ f.querySelector("input").focus();
+      f.onsubmit=function(e){ e.preventDefault();
+        var inp=f.querySelectorAll("input"), amt=+inp[0].value; if(!(amt>0)) return;
+        var c=S.cats.find(function(x){return x.id===f.dataset.quick;});
+        S.tx.push({id:PB.uid(),date:PB.todayISO(),desc:inp[1].value.trim()||c.name,amount:amt,cat:c.id,road:inp[2].checked});
+        month=PB.todayISO().slice(0,7); openTile=null; PB.save(); render(); PB.toast("Logged "+money(amt)+" for "+c.name+".");
+      };
+    }
   }
 
   function render(){
+    var empty=!S.income.length && !S.cats.length, quick=empty && !manual;
+    $("quick").style.display = quick ? "" : "none";
+    ["setup","log"].forEach(function(id){ $(id).style.display = quick ? "none" : ""; });
     $("monthPick").value=month;
-    var inc=PB.incomeTotal(), sp=PB.spent(month), left=inc-sp;
+    var inc=PB.incomeTotal(), sp=totalSpent(), left=inc-sp;
     $("bLeft").textContent=money(left);
     $("bLeft").className="big "+(left<0?"bad":(inc?"good":""));
-    $("bLeftSub").textContent=inc? money(sp)+" spent of "+money(inc) : "Add your income to start";
+    $("bLeftSub").textContent=inc? money(sp)+" spent or billed of "+money(inc) : "Add your income to start";
 
     var now=PB.today(), cur=PB.todayISO().slice(0,7);
     var y=+month.slice(0,4), m=+month.slice(5,7), dim=new Date(y,m,0).getDate();
@@ -183,59 +323,96 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
     if(daysLeft>0){ $("bDay").textContent=money(Math.max(left,0)/daysLeft); $("bDaySub").textContent=daysLeft+" day"+(daysLeft>1?"s":"")+" left in the month"; }
     else { $("bDay").textContent="-"; $("bDaySub").textContent="This month is over"; }
 
-    var mtx=PB.monthTx(month);
-    var road=mtx.filter(function(t){return t.road;});
+    var mtx=PB.monthTx(month), road=mtx.filter(function(t){return t.road;});
     $("bRoad").textContent=money(road.reduce(function(a,b){return a+(+b.amount||0);},0));
     $("bRoadSub").textContent=road.length? road.length+" purchase"+(road.length>1?"s":"")+" this month" : "Tag purchases as road trip";
 
-    // warnings
     var al=[];
     if(inc && left<0) al.push('<div class="alert"><b>You\'re '+money(-left)+' over</b> what you have coming in this month.</div>');
     else if(inc && left<inc*0.15) al.push('<div class="alert w"><b>Heads up:</b> only '+money(left)+' left this month.</div>');
-    S.cats.forEach(function(c){
-      var p=pct(c), s=PB.spent(month,c.id);
+    S.cats.forEach(function(c){ if(c.fixed) return;
+      var p=pct(c), s=catSpent(c);
       if(p>100) al.push('<div class="alert"><b>Over budget:</b> '+esc(c.name)+' is '+money(s-c.limit)+' over its limit.</div>');
       else if(p>=85) al.push('<div class="alert w"><b>Close to the limit:</b> '+esc(c.name)+' is at '+p+'%. '+money(c.limit-s)+' left.</div>');
     });
     $("alerts").innerHTML=al.join("");
 
+    $("incomeChips").innerHTML=INCOME.filter(function(n){ return !S.income.some(function(i){return i.name===n;}); }).map(function(n){ return '<button type="button" class="chip" data-inc="'+esc(n)+'">+ '+esc(n)+'</button>'; }).join("");
     $("incomeList").innerHTML=S.income.map(function(i){
       return '<li><span>'+esc(i.name)+'</span><span>'+money(i.amount)+' <button class="x" data-del="income:'+i.id+'">✕</button></span></li>';
-    }).join("") + (S.income.length?'<li><b>Total</b><b>'+money(inc)+'</b></li>':'<li class="empty">Add what comes in each month.</li>');
+    }).join("") + (S.income.length?'<li><b>Total</b><b>'+money(inc)+'</b></li>':'');
 
-    $("catList").innerHTML=S.cats.map(catRow).join("") || '<div class="empty">No categories yet.</div>';
-    $("starterBtn").style.display=S.cats.length?"none":"";
-    $("txCat").innerHTML=S.cats.length? S.cats.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join("") : '<option value="">Add a category first</option>';
+    renderPlan();
+    var showPicker = !quick && (!S.cats.length || pickerOpen);
+    $("pickCard").style.display = showPicker ? "" : "none";
+    $("pickTitle").textContent = S.cats.length ? "Add more categories" : "Pick what you spend money on";
+    $("libClose").hidden = !S.cats.length;
+    if(showPicker) renderLib();
+    renderTiles();
 
+    var nonFixed=S.cats.filter(function(c){return !c.fixed;});
+    $("txCat").innerHTML=nonFixed.length? nonFixed.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join("") : '<option value="">Add a category first</option>';
     $("txList").innerHTML=mtx.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(t){
       return '<li><div>'+esc(t.desc)+(t.road?'<span class="pill blue">road trip</span>':'')+'<div class="meta">'+PB.fmtDate(t.date)+' · '+esc(catName(t.cat))+'</div></div>'+
         '<span>'+money(t.amount)+' <button class="x" data-del="tx:'+t.id+'">✕</button></span></li>';
-    }).join("") || '<li class="empty">No purchases logged this month.</li>';
-
+    }).join("") || '<li class="empty">Nothing logged this month yet.</li>';
     var d=document.querySelector('#txForm input[name=date]'); if(!d.value) d.value=PB.todayISO();
+    $("ctaMain").textContent = S.cats.length ? "See my plan" : "Set up my budget";
+    $("ctaMain").href = quick ? "#quick" : "#setup";
   }
 
-  function onForm(id, fn){
-    $(id).onsubmit=function(e){ e.preventDefault(); var f=new FormData(e.target), o={}; f.forEach(function(v,k){o[k]=String(v).trim();});
-      if(fn(o)!==false){ PB.save(); e.target.reset(); render(); } };
-  }
-  onForm("incomeForm",function(o){ S.income.push({id:PB.uid(),name:o.name,amount:+o.amount}); });
-  onForm("catForm",function(o){ S.cats.push({id:PB.uid(),name:o.name,limit:+o.limit}); });
-  onForm("txForm",function(o){ if(!o.cat){ PB.toast("Add a spending limit first."); return false; }
-    S.tx.push({id:PB.uid(),date:o.date,desc:o.desc,amount:+o.amount,cat:o.cat,road:o.road==="1"}); month=o.date.slice(0,7); });
+  // ---------- one-step start ----------
+  $("quickForm").onsubmit=function(e){ e.preventDefault();
+    var inc=+$("quickAmt").value; if(!(inc>0)) return;
+    var picks=LIB.filter(function(l){return l[4];});
+    var base=picks.reduce(function(a,l){return a+l[1];},0);
+    var k=Math.min(1,(inc*0.95)/base);
+    S.income.push({id:PB.uid(),name:"Monthly money",amount:inc});
+    picks.forEach(function(l){ S.cats.push({id:PB.uid(),name:l[0],limit:Math.round(l[1]*k),group:l[2],fixed:!!l[3]}); });
+    PB.save(); render(); PB.toast("Your budget is ready. Tap a category below to log spending.");
+    $("log").scrollIntoView({behavior:"smooth"});
+  };
+  $("manualBtn").onclick=function(){ manual=true; render(); };
 
-  $("starterBtn").onclick=function(){ STARTER.forEach(function(s){ S.cats.push({id:PB.uid(),name:s[0],limit:s[1]}); }); PB.save(); render(); };
+  // ---------- events ----------
+  $("incomeForm").onsubmit=function(e){ e.preventDefault(); var f=new FormData(e.target);
+    S.income.push({id:PB.uid(),name:String(f.get("name")).trim(),amount:+f.get("amount")}); PB.save(); e.target.reset(); render(); };
+  $("catForm").onsubmit=function(e){ e.preventDefault(); var f=new FormData(e.target);
+    S.cats.push({id:PB.uid(),name:String(f.get("name")).trim(),limit:+f.get("limit"),group:"Other",fixed:f.get("fixed")==="1"}); PB.save(); e.target.reset(); render(); };
+  $("libAdd").onclick=function(){
+    var n=0;
+    document.querySelectorAll("[data-lib]").forEach(function(cb){ if(!cb.checked) return; var l=LIB[+cb.dataset.lib];
+      var amt=+document.querySelector('[data-libamt="'+cb.dataset.lib+'"]').value||0;
+      S.cats.push({id:PB.uid(),name:l[0],limit:amt,group:l[2],fixed:!!l[3]}); n++; });
+    if(!n){ PB.toast("Check at least one category."); return; }
+    pickerOpen=false; PB.save(); render(); PB.toast("Added "+n+" categor"+(n>1?"ies":"y")+" to your plan.");
+    $("setup").scrollIntoView({behavior:"smooth"});
+  };
+  $("libClose").onclick=function(){ pickerOpen=false; render(); };
+  $("txForm").onsubmit=function(e){ e.preventDefault(); var f=new FormData(e.target), cat=f.get("cat");
+    if(!cat){ PB.toast("Add a category first."); return; }
+    var date=f.get("date");
+    S.tx.push({id:PB.uid(),date:date,desc:String(f.get("desc")||"").trim()||catName(cat),amount:+f.get("amount"),cat:cat,road:f.get("road")==="1"});
+    month=date.slice(0,7); PB.save(); e.target.reset(); render(); };
   $("monthPick").onchange=function(){ if(this.value){ month=this.value; render(); } };
+
   document.addEventListener("click",function(e){
-    var b=e.target.closest("[data-del]"); if(!b) return;
-    var p=b.dataset.del.split(":");
-    S[p[0]]=S[p[0]].filter(function(x){return x.id!==p[1];}); PB.save(); render();
+    var chip=e.target.closest("[data-inc]"); if(chip){ $("incomeName").value=chip.dataset.inc; $("incomeAmt").focus(); return; }
+    var tile=e.target.closest("[data-tile]"); if(tile){ openTile=tile.dataset.tile; renderTiles(); return; }
+    var b=e.target.closest("[data-del]"); if(b){ var p=b.dataset.del.split(":");
+      S[p[0]]=S[p[0]].filter(function(x){return x.id!==p[1];}); PB.save(); render(); return; }
+    if(openTile && !e.target.closest(".tile")){ openTile=null; renderTiles(); }
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape" && openTile){ openTile=null; renderTiles(); } });
+  document.addEventListener("change",function(e){
+    var id=e.target.getAttribute && e.target.getAttribute("data-limit"); if(!id) return;
+    var c=S.cats.find(function(x){return x.id===id;}); if(c){ c.limit=+e.target.value||0; PB.save(); render(); }
   });
 
   $("backupBtn").onclick=function(){ PB.download("playbook-budget-"+PB.todayISO()+".json", JSON.stringify(S,null,2), "application/json"); };
   $("restoreFile").onchange=function(e){
     var f=e.target.files[0]; if(!f) return; var r=new FileReader();
-    r.onload=function(){ try{ var s=JSON.parse(r.result); if(!s.income) throw 0; PB.replace(s); render(); }catch(err){ PB.toast("That file isn't a Playbook backup."); } e.target.value=""; };
+    r.onload=function(){ try{ var s=JSON.parse(r.result); if(!s.income) throw 0; PB.replace(s); S=PB.state; render(); }catch(err){ PB.toast("That file isn't a Playbook backup."); } e.target.value=""; };
     r.readAsText(f);
   };
   var armed=false;
