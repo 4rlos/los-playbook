@@ -8,7 +8,47 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<script>
+/* School colors: Gonzaga by default; pick another school (or your own colors) in the planner */
+var PB_SCHOOLS=[
+["Gonzaga","#041E42","#C8102E"],
+["Alabama","#9E1B32","#828A8F"],
+["BYU","#002E5D","#0062B8"],
+["LMU","#00345B","#AB0C2F"],
+["Michigan","#00274C","#FFCB05"],
+["North Carolina","#13294B","#4B9CD3"],
+["Notre Dame","#0C2340","#C99700"],
+["Ohio State","#BB0000","#666666"],
+["Oklahoma","#841617","#FDF9D8"],
+["Oregon","#154733","#FEE123"],
+["Oregon State","#DC4405","#000000"],
+["Pepperdine","#00205C","#EE7623"],
+["Saint Mary's","#06315B","#D80024"],
+["San Francisco","#00543C","#FDBB30"],
+["Stanford","#8C1515","#2E2D29"],
+["Texas","#BF5700","#333F48"],
+["UCLA","#2D68C4","#F2A900"],
+["USC","#990000","#FFC72C"],
+["Washington","#4B2E83","#B7A57A"],
+["Washington State","#981E32","#5E6A71"]
+];
+function pbMix(hex,amt){var n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255];return "#"+c.map(function(v){v=amt<0?v*(1+amt):v+(255-v)*amt;return ("0"+Math.round(v).toString(16)).slice(-2);}).join("");}
+function pbLum(hex){var n=parseInt(hex.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;}
+function pbTheme(t){var r=document.documentElement.style;
+  r.setProperty("--field",t.p); r.setProperty("--field2",pbMix(t.p,-0.35));
+  r.setProperty("--accent",t.a); r.setProperty("--on-accent",pbLum(t.a)>0.6?"#111":"#fff");
+  r.setProperty("--blue","light-dark("+t.p+","+pbMix(t.p,0.55)+")");}
+var PB_SCHOOL={name:"Gonzaga",p:"#041E42",a:"#C8102E"};
+try{var pbs=JSON.parse(localStorage.getItem("playbook-school")); if(pbs&&pbs.p&&pbs.a) PB_SCHOOL=pbs;}catch(e){}
+pbTheme(PB_SCHOOL);
+</script>
 <style>
+input[type=color]{width:52px;padding:4px;cursor:pointer}
+#customColors{display:inline-flex;gap:6px}
+#customColors[hidden]{display:none}
+.cta .btn{color:var(--field2)}
+.cta .btn.red{color:var(--on-accent,#fff)}
+.brand svg path:nth-of-type(2){fill:var(--accent)}
 .links{display:none}
 .board a{cursor:default}
 .board a:hover{transform:none}
@@ -55,6 +95,8 @@
 
   <div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <b>Month</b> <input type="month" id="monthPick">
+    <b>School</b> <select id="schoolPick" aria-label="School colors"></select>
+    <span id="customColors" hidden><input type="color" id="c1" aria-label="Main color"><input type="color" id="c2" aria-label="Accent color"></span>
     <span class="meta">Income and limits repeat every month. Purchases count in the month they happened.</span>
   </div>
 
@@ -96,7 +138,7 @@
   <div class="why">
     <div class="card">
       <h3>Why it's built for athletes</h3>
-      <p class="meta" style="margin:0">Starter categories cover the things athletes actually spend on, like food on road trips and gear and recovery. Tag a purchase as a road trip to see how much away games cost you each month.</p>
+      <p class="meta" style="margin:0">Starter categories cover the things athletes actually spend on, like food on road trips and gear and recovery. Tag a purchase as a road trip to see how much away games cost you each month. Pick your school at the top and the planner switches to your school colors.</p>
     </div>
     <div class="card">
       <h3>Warnings before you go over</h3>
@@ -210,6 +252,24 @@
     armed=false; this.textContent="Cleared"; PB.replace(null); render();
   };
   render();
+})();
+</script>
+<script>
+(function(){
+  var sel=document.getElementById("schoolPick"), cc=document.getElementById("customColors"), c1=document.getElementById("c1"), c2=document.getElementById("c2");
+  sel.innerHTML=PB_SCHOOLS.map(function(s){return '<option>'+s[0]+'</option>';}).join("")+'<option value="__other">Other school (pick colors)</option>';
+  var known=PB_SCHOOLS.some(function(s){return s[0]===PB_SCHOOL.name;});
+  sel.value=known?PB_SCHOOL.name:"__other";
+  c1.value=PB_SCHOOL.p.toLowerCase(); c2.value=PB_SCHOOL.a.toLowerCase(); cc.hidden=known;
+  function brand(){var sm=document.querySelector(".brand small"); if(sm) sm.textContent=known?"For "+PB_SCHOOL.name+" student-athletes":"For student-athletes";}
+  function save(){try{localStorage.setItem("playbook-school",JSON.stringify(PB_SCHOOL));}catch(e){} pbTheme(PB_SCHOOL); brand();}
+  sel.onchange=function(){
+    if(sel.value==="__other"){ known=false; cc.hidden=false; PB_SCHOOL={name:"Other",p:c1.value,a:c2.value}; }
+    else { known=true; cc.hidden=true; var s=PB_SCHOOLS.find(function(x){return x[0]===sel.value;}); PB_SCHOOL={name:s[0],p:s[1],a:s[2]}; c1.value=s[1].toLowerCase(); c2.value=s[2].toLowerCase(); }
+    save();
+  };
+  c1.oninput=c2.oninput=function(){ PB_SCHOOL={name:"Other",p:c1.value,a:c2.value}; save(); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",brand); else brand();
 })();
 </script>
 </body>
