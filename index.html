@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Murillo · BMIS 235 Final Project</title>
+<meta name="description" content="Carlos Murillo's BMIS 235 final project: Playbook, a budget planner for student-athletes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<style>
+:root{
+  --tan:#a8876a;
+  --paper:#f4f1ec;
+  --ink:#3d342d;
+  --head:#7b6a5c;
+  --muted:#6f655d;
+  --orange:#ec6a3c;
+  --brown:#a37e5f;
+  --rule:#7b6a5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--tan);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:clamp(12px,3vw,40px)}
+.slide{background:var(--paper);width:min(1120px,100%);border-radius:6px;box-shadow:0 18px 50px rgba(40,25,10,.25);padding:clamp(24px,5vw,64px) clamp(22px,6vw,84px) clamp(28px,5vw,60px)}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--rule);padding-bottom:10px;margin-bottom:clamp(22px,3.5vw,38px)}
+header h1{margin:0;font-weight:800;font-size:clamp(2.1rem,4.6vw,3.3rem);line-height:1;color:var(--head);letter-spacing:-.02em}
+header h1 a{color:inherit;text-decoration:none}
+header .course{color:var(--muted);font-weight:500;font-size:clamp(.95rem,1.6vw,1.15rem)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(22px,4vw,56px);align-items:start}
+.point{border-left:4px solid var(--orange);padding:2px 0 2px 22px;margin-bottom:clamp(20px,2.6vw,30px)}
+.point:last-child{margin-bottom:0}
+.point .lbl{color:var(--orange);font-weight:700;font-size:.92rem;margin-bottom:4px}
+.point p{margin:0;font-style:italic;font-size:clamp(1.05rem,1.7vw,1.25rem);line-height:1.45;color:var(--ink)}
+.cards{display:grid;gap:clamp(16px,2.2vw,24px)}
+.card{display:block;text-decoration:none;color:#fff;border-radius:10px;padding:clamp(18px,2.4vw,26px) clamp(20px,2.6vw,30px);box-shadow:0 6px 18px rgba(60,30,10,.18);transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(60,30,10,.25)}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.card.one{background:var(--orange)}
+.card.two{background:var(--brown)}
+.card .num{font-size:.85rem;font-weight:600;opacity:.92}
+.card h2{margin:4px 0 8px;font-size:clamp(1.7rem,3vw,2.3rem);font-weight:700;line-height:1.1;letter-spacing:-.01em}
+.card p{margin:0;font-size:1rem;opacity:.95}
+.view{display:none}
+.view.on{display:block}
+.back{display:inline-block;margin-top:clamp(22px,3vw,32px);color:var(--orange);font-weight:700;text-decoration:none}
+.back:hover{text-decoration:underline}
+.take h2{color:var(--head);font-size:clamp(1.5rem,2.6vw,2rem);margin:0 0 clamp(16px,2vw,24px)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="slide">
+  <header>
+    <h1><a href="#home">Carlos Murillo</a></h1>
+    <span class="course">BMIS 235 · Final Project</span>
+  </header>
+
+  <section class="view" id="home">
+    <div class="cols">
+      <div>
+        <div class="point">
+          <div class="lbl">The problem</div>
+          <p>Student-athletes don't have time for a job with practice, travel and school, so money gets tight. Food on road trips and gear add up, and it's easy to run out before the month is over.</p>
+        </div>
+        <div class="point">
+          <div class="lbl">How I found it</div>
+          <p>I'm a student-athlete and this is my own month. With no job and away trips eating into what I have, I kept getting to the end of the month with nothing left and no idea where it went.</p>
+        </div>
+        <div class="point">
+          <div class="lbl">What "fixed" looks like</div>
+          <p>I can see what I have left at any point in the month, I get a warning before a category goes over, and I make it to the end of the month without running out.</p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <a class="card one" href="planner.html">
+          <div class="num">Card 1</div>
+          <h2>The solution →</h2>
+          <p>Playbook, a budget planner built for athletes. Opens the live tool.</p>
+        </a>
+        <a class="card two" href="#takeaways">
+          <div class="num">Card 2</div>
+          <h2>Takeaways →</h2>
+          <p>What I learned, and what was hardest.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="view take" id="takeaways">
+    <h2>Takeaways</h2>
+    <div class="cols">
+      <div>
+        <div class="point">
+          <div class="lbl">What I learned</div>
+          <p>A site is only finished when it's live. I learned how to put my code on GitHub and have Cloudflare Pages publish it, so every change I push shows up on my link.</p>
+        </div>
+        <div class="point">
+          <div class="lbl">What else I learned</div>
+          <p>Small details make a tool useful. A warning at 85% of a limit helps more than a red bar after you've already gone over.</p>
+        </div>
+      </div>
+      <div>
+        <div class="point">
+          <div class="lbl">What was hardest</div>
+          <p>Keeping it focused. I started with extra pages for assignments and travel, and cutting them so the site matched my proposal made it better.</p>
+        </div>
+        <div class="point">
+          <div class="lbl">What I'd add next</div>
+          <p>Syncing between my phone and laptop, and a way to bring in purchases from my bank instead of typing them.</p>
+        </div>
+      </div>
+    </div>
+    <a class="back" href="#home">← Back</a>
+  </section>
+</div>
+
+<script>
+(function(){
+  function show(){
+    var id=(location.hash||"#home").slice(1);
+    if(!document.getElementById(id) || !document.getElementById(id).classList.contains("view")) id="home";
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("on", v.id===id); });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
+</script>
+</body>
+</html>
