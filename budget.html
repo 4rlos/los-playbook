@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget · Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="budget">
+<header class="topbar"><div class="in" id="nav"></div></header>
+<section class="hero small">
+  <svg class="lines" aria-hidden="true"></svg>
+  <div class="wrap"><span class="stripe"></span><h1>Budget</h1><p class="lead">Set where your money comes from, give each category a limit, and log what you spend. Road trip spending gets its own total.</p></div>
+</section>
+
+<main class="wrap">
+
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card"><h3>Left this month</h3><div class="big" id="sLeft"></div><div class="meta" id="sLeftSub"></div></div>
+    <div class="card"><h3>Safe to spend per day</h3><div class="big" id="sDay"></div><div class="meta" id="sDaySub"></div></div>
+    <div class="card"><h3>Spent on the road</h3><div class="big" id="sTrip"></div><div class="meta">Purchases made on travel days this month</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <b>Month</b> <input type="month" id="monthPick">
+    <span class="meta">Income and limits repeat every month. Purchases count in the month they happened.</span>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Monthly income</h2>
+      <ul class="list" id="incomeList"></ul>
+      <form class="row" id="incomeForm">
+        <input class="grow" name="name" placeholder="Stipend, job, NIL, family" required>
+        <input name="amount" type="number" step="0.01" min="0" placeholder="$ / month" required>
+        <button class="btn">Add</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Categories and limits</h2>
+      <div id="catList"></div>
+      <form class="row" id="catForm">
+        <input class="grow" name="name" placeholder="Groceries, rent, gas, gear" required>
+        <input name="limit" type="number" step="0.01" min="0" placeholder="$ limit" required>
+        <button class="btn">Add</button>
+      </form>
+      <button class="ghost" id="starterBtn" style="margin-top:10px">Use starter categories</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Log a purchase</h2>
+    <form class="row" id="txForm" style="margin-top:0">
+      <input name="date" type="date" required>
+      <input class="grow" name="desc" placeholder="What was it?" required>
+      <input name="amount" type="number" step="0.01" min="0" placeholder="$" required>
+      <select name="cat" id="txCat" required></select>
+      <button class="btn">Log it</button>
+    </form>
+    <ul class="list" id="txList" style="margin-top:10px"></ul>
+  </div>
+
+  </main>
+
+<footer><div class="wrap">
+    <span>Built by <b>Carlos [Last Name]</b></span>
+    <span><a href="index.html">Back to home</a></span>
+  </div></footer>
+
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var S=PB.state, $=PB.$, esc=PB.esc, money=PB.money;
+  var month=PB.todayISO().slice(0,7);
+  var STARTER=[["Rent and utilities",600],["Groceries",200],["Eating out",100],["Gas and rides",60],["Phone",40],["Gear and recovery",40],["Fun",80]];
+
+  function catName(id){ var c=S.cats.find(function(c){return c.id===id;}); return c?c.name:"Uncategorized"; }
+  function catRow(c){
+    var s=PB.spent(month,c.id), p=c.limit>0?Math.round(s/c.limit*100):0, cls=p>100?"bad":(p>=85?"warn":"");
+    return '<div class="cat"><div class="head"><span>'+esc(c.name)+(cls==="bad"?'<span class="pill bad">over</span>':cls==="warn"?'<span class="pill warn">close</span>':'')+'</span>'+
+      '<span class="meta">'+money(s)+' / '+money(c.limit)+' <button class="x" data-del="cats:'+c.id+'" title="Remove">✕</button></span></div>'+
+      '<div class="bar"><i class="'+cls+'" style="width:'+Math.min(p,100)+'%"></i></div></div>';
+  }
+
+  function render(){
+    $("monthPick").value=month;
+    var inc=PB.incomeTotal(), sp=PB.spent(month), left=inc-sp;
+    $("sLeft").textContent=money(left); $("sLeft").className="big "+(left<0?"bad":(inc?"good":""));
+    $("sLeftSub").textContent=money(sp)+" spent of "+money(inc);
+
+    var now=PB.today(), cur=PB.todayISO().slice(0,7);
+    var y=+month.slice(0,4), m=+month.slice(5,7), dim=new Date(y,m,0).getDate();
+    var daysLeft = month===cur ? dim-now.getDate()+1 : (month>cur ? dim : 0);
+    if(daysLeft>0){ $("sDay").textContent=money(Math.max(left,0)/daysLeft); $("sDaySub").textContent=daysLeft+" day"+(daysLeft>1?"s":"")+" left in the month"; }
+    else { $("sDay").textContent="-"; $("sDaySub").textContent="This month is over"; }
+
+    var mtx=PB.monthTx(month);
+    $("sTrip").textContent=money(mtx.filter(function(t){return PB.tripOn(t.date);}).reduce(function(a,b){return a+(+b.amount||0);},0));
+
+    $("incomeList").innerHTML=S.income.map(function(i){
+      return '<li><span>'+esc(i.name)+'</span><span>'+money(i.amount)+' <button class="x" data-del="income:'+i.id+'">✕</button></span></li>';
+    }).join("") + (S.income.length?'<li><b>Total</b><b>'+money(inc)+'</b></li>':'<li class="empty">Add what comes in each month.</li>');
+
+    $("catList").innerHTML=S.cats.map(catRow).join("") || '<div class="empty">No categories yet.</div>';
+    $("starterBtn").style.display=S.cats.length?"none":"";
+    $("txCat").innerHTML=S.cats.length? S.cats.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join("") : '<option value="">Add a category first</option>';
+
+    $("txList").innerHTML=mtx.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(t){
+      var trip=PB.tripOn(t.date);
+      return '<li><div>'+esc(t.desc)+(trip?'<span class="pill blue">on the road</span>':'')+'<div class="meta">'+PB.fmtDate(t.date)+' · '+esc(catName(t.cat))+'</div></div>'+
+        '<span>'+money(t.amount)+' <button class="x" data-del="tx:'+t.id+'">✕</button></span></li>';
+    }).join("") || '<li class="empty">No purchases logged this month.</li>';
+
+    var d=document.querySelector('#txForm input[name=date]'); if(!d.value) d.value=PB.todayISO();
+  }
+
+  function onForm(id, fn){
+    $(id).onsubmit=function(e){ e.preventDefault(); var f=new FormData(e.target), o={}; f.forEach(function(v,k){o[k]=String(v).trim();});
+      if(fn(o)!==false){ PB.save(); e.target.reset(); render(); } };
+  }
+  onForm("incomeForm",function(o){ S.income.push({id:PB.uid(),name:o.name,amount:+o.amount}); });
+  onForm("catForm",function(o){ S.cats.push({id:PB.uid(),name:o.name,limit:+o.limit}); });
+  onForm("txForm",function(o){ if(!o.cat){ PB.toast("Add a category first."); return false; }
+    S.tx.push({id:PB.uid(),date:o.date,desc:o.desc,amount:+o.amount,cat:o.cat}); month=o.date.slice(0,7); });
+
+  $("starterBtn").onclick=function(){ STARTER.forEach(function(s){ S.cats.push({id:PB.uid(),name:s[0],limit:s[1]}); }); PB.save(); render(); };
+  $("monthPick").onchange=function(){ if(this.value){ month=this.value; render(); } };
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-del]"); if(!b) return;
+    var p=b.dataset.del.split(":");
+    S[p[0]]=S[p[0]].filter(function(x){return x.id!==p[1];}); PB.save(); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

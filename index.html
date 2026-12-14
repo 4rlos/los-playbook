@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playbook: Student-Athlete Planner</title>
+<meta name="description" content="A planner for college student-athletes: assignments synced from Canvas, road-trip planning that shows missed classes, and a monthly budget with category limits.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+<header class="topbar"><div class="in" id="nav"></div></header>
+
+<section class="hero">
+  <svg class="lines" aria-hidden="true"></svg>
+  <div class="wrap">
+    <span class="stripe"></span>
+    <h1>Your game plan for school, travel and money</h1>
+    <p class="lead">Playbook pulls your assignments from Canvas, shows what a road trip means for your classes, and keeps your budget on track. Built for student-athletes.</p>
+    <div class="cta">
+      <a class="btn red" href="assignments.html">Sync Canvas</a>
+      <a class="btn" href="travel.html">Plan a trip</a>
+      <a class="btn" href="budget.html">Set a budget</a>
+    </div>
+
+    <div class="board">
+      <a href="assignments.html">
+        <div class="lbl">Assignments <i></i></div>
+        <div class="big" id="hAssign">0</div>
+        <div class="meta" id="hAssignSub">due in the next 7 days</div>
+        <span class="go">Open assignments</span>
+      </a>
+      <a href="travel.html">
+        <div class="lbl">Next trip <i></i></div>
+        <div class="big" id="hTrip">None</div>
+        <div class="meta" id="hTripSub">Add your road trips</div>
+        <span class="go">Open travel</span>
+      </a>
+      <a href="budget.html">
+        <div class="lbl">Left this month <i></i></div>
+        <div class="big" id="hMoney">$0.00</div>
+        <div class="meta" id="hMoneySub">left this month</div>
+        <span class="go">Open budget</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="alerts"></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Next up</h2>
+      <ul class="list" id="hNext"></ul>
+    </div>
+    <div class="card">
+      <h2>What Playbook does</h2>
+      <div class="grid" style="gap:18px">
+        <a class="tool3" href="assignments.html">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="38" rx="7" fill="#1652cc"/><rect x="14" y="2" width="5" height="10" rx="2.5" fill="#0b3a8c"/><rect x="29" y="2" width="5" height="10" rx="2.5" fill="#0b3a8c"/><path d="M15 27l6 6 12-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><b>Assignments</b><span>Syncs from Canvas, flags work due on travel days, and adds it all to your phone's calendar.</span></div>
+        </a>
+        <a class="tool3" href="travel.html">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="28" rx="7" fill="#e23d28"/><rect x="10" y="14" width="12" height="9" rx="2" fill="#fff" opacity=".9"/><rect x="26" y="14" width="12" height="9" rx="2" fill="#fff" opacity=".9"/><circle cx="14" cy="39" r="5" fill="#0d1530"/><circle cx="34" cy="39" r="5" fill="#0d1530"/></svg>
+          <div><b>Travel</b><span>Shows which classes a trip makes you miss, what's due while you're gone, and writes the email to each professor.</span></div>
+        </a>
+        <a class="tool3" href="budget.html">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="28" rx="7" fill="#0f8a63"/><path d="M4 19h40" stroke="#0a5c42" stroke-width="5"/><rect x="28" y="25" width="16" height="9" rx="4.5" fill="#fff"/><circle cx="33" cy="29.5" r="2" fill="#0f8a63"/></svg>
+          <div><b>Budget</b><span>Income, limits for each category, a purchase log, and how much you can safely spend each day.</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Your data</h2>
+    <p class="meta" style="margin-top:0">Everything you enter is saved in this browser only. Nobody else can see it. Back it up to move it to another device.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn alt" id="calBtn">Add to Google or Apple calendar</button>
+      <button class="btn alt" id="backupBtn">Download backup</button>
+      <label class="btn alt">Restore backup<input type="file" id="restoreFile" accept="application/json" hidden></label>
+      <button class="ghost" id="clearBtn">Clear everything</button>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>Built by <b>Carlos [Last Name]</b></span>
+  <span>BMIS 235 Final Project</span>
+</div></footer>
+
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var S=PB.state, $=PB.$, esc=PB.esc;
+  function render(){
+    var open=S.assignments.filter(function(a){return !a.done;}).sort(function(a,b){return a.due<b.due?-1:1;});
+    var week=open.filter(function(a){ var d=PB.daysUntil(a.due); return d>=0 && d<=7; });
+    var overdue=open.filter(function(a){ return PB.daysUntil(a.due)<0; });
+    $("hAssign").textContent=week.length;
+    $("hAssignSub").innerHTML="due in the next 7 days"+(overdue.length?' · <span class="bad">'+overdue.length+' overdue</span>':"");
+
+    var t0=PB.todayISO();
+    var trips=S.trips.filter(function(t){return t.ret>=t0;}).sort(function(a,b){return a.depart<b.depart?-1:1;});
+    if(trips.length){
+      var t=trips[0], missed=PB.missedClasses(t).length, due=PB.dueDuringTrip(t).length;
+      $("hTrip").textContent=t.name;
+      $("hTripSub").innerHTML=PB.fmtDate(t.depart)+" · "+(missed?'<span class="warn">'+missed+' class'+(missed>1?"es":"")+' missed</span>':"no classes missed")+(due?' · <span class="warn">'+due+' due on trip</span>':"");
+    } else { $("hTrip").textContent="None"; $("hTripSub").textContent="Add your road trips"; }
+
+    var month=t0.slice(0,7), left=PB.incomeTotal()-PB.spent(month);
+    $("hMoney").textContent=PB.money(left);
+    $("hMoney").className="big "+(left<0?"bad":(S.income.length?"good":""));
+    $("hMoneySub").textContent=S.income.length? PB.money(PB.spent(month))+" spent of "+PB.money(PB.incomeTotal())+" this month" : "Add your income to start";
+
+    var al=[];
+    trips.forEach(function(t){
+      var due=PB.dueDuringTrip(t);
+      if(due.length) al.push('<div class="alert w"><b>'+due.length+' assignment'+(due.length>1?"s":"")+' due during your trip: '+esc(t.name)+'.</b> <a href="travel.html">Plan ahead and email your professors →</a></div>');
+    });
+    S.cats.forEach(function(c){ var s=PB.spent(month,c.id); if(c.limit>0 && s>c.limit) al.push('<div class="alert"><b>Over budget:</b> '+esc(c.name)+' is '+PB.money(s-c.limit)+' over this month.</div>'); });
+    if(overdue.length) al.push('<div class="alert"><b>'+overdue.length+' overdue.</b> <a href="assignments.html">See assignments →</a></div>');
+    $("alerts").innerHTML=al.join("");
+
+    var next=[];
+    open.slice(0,4).forEach(function(a){ next.push({d:a.due,h:'<li><div><span class="ttl">'+esc(a.title)+'</span>'+PB.dueBadge(a)+'<div class="meta">'+(a.course?esc(a.course)+" · ":"")+PB.fmtDate(a.due)+'</div></div></li>'}); });
+    trips.slice(0,2).forEach(function(t){ next.push({d:t.depart,h:'<li><div><span class="ttl">'+esc(t.name)+'</span><span class="pill blue">trip</span><div class="meta">Leave '+PB.fmtDate(t.depart)+'</div></div></li>'}); });
+    next.sort(function(a,b){return a.d<b.d?-1:1;});
+    $("hNext").innerHTML=next.map(function(n){return n.h;}).join("") || '<li class="empty">Nothing yet. Start by syncing Canvas on the Assignments page.</li>';
+  }
+
+  $("calBtn").onclick=PB.exportICS;
+  $("backupBtn").onclick=function(){ PB.download("playbook-backup-"+PB.todayISO()+".json", JSON.stringify(S,null,2), "application/json"); };
+  $("restoreFile").onchange=function(e){
+    var f=e.target.files[0]; if(!f) return; var r=new FileReader();
+    r.onload=function(){ try{ var s=JSON.parse(r.result); if(!s.assignments) throw 0; PB.replace(s); render(); }catch(err){ PB.toast("That file isn't a Playbook backup."); } e.target.value=""; };
+    r.readAsText(f);
+  };
+  var armed=false;
+  $("clearBtn").onclick=function(){
+    if(!armed){ armed=true; this.textContent="Click again to delete everything"; var b=this; setTimeout(function(){ armed=false; b.textContent="Clear everything"; },4000); return; }
+    armed=false; this.textContent="Cleared"; PB.replace(null); render();
+  };
+  render();
+})();
+</script>
+</body>
+</html>

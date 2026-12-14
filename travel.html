@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel · Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="travel">
+<header class="topbar"><div class="in" id="nav"></div></header>
+<section class="hero small">
+  <svg class="lines" aria-hidden="true"></svg>
+  <div class="wrap"><span class="stripe"></span><h1>Travel</h1><p class="lead">Add your road trips and your class times. Playbook shows which classes you'll miss, what's due while you're gone, and writes the email to your professors.</p></div>
+</section>
+
+<main class="wrap">
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Add a trip</h2>
+      <form class="row" id="tripForm" style="margin-top:0">
+        <input class="grow" name="name" placeholder="Trip name (Away game at Portland)" required>
+        <input class="grow" name="location" placeholder="City">
+      </form>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+        <span class="meta" style="width:52px">Leave</span><input form="tripForm" name="depart" type="date" required><input form="tripForm" name="departTime" type="time">
+      </div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+        <span class="meta" style="width:52px">Back</span><input form="tripForm" name="ret" type="date" required><input form="tripForm" name="retTime" type="time">
+        <button form="tripForm" class="btn">Add trip</button>
+      </div>
+      <p class="meta">Leave the times blank if you're gone all day.</p>
+    </div>
+
+    <div class="card">
+      <h2>Your classes</h2>
+      <p class="meta" style="margin-top:0">Add each class once so Playbook knows what you'll miss.</p>
+      <form id="classForm">
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <input name="course" placeholder="Course (BMIS 235)" required style="width:140px">
+          <input class="grow" name="prof" placeholder="Professor's name">
+          <input class="grow" name="email" type="email" placeholder="Professor's email">
+        </div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+          <div class="daypick" id="dayPick"></div>
+          <input name="start" type="time" required>
+          <span class="meta">to</span>
+          <input name="end" type="time" required>
+          <button class="btn">Add class</button>
+        </div>
+      </form>
+      <ul class="list" id="classList" style="margin-top:8px"></ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:22px">Upcoming trips</h2>
+  <div id="trips"></div>
+  <details id="pastWrap" style="margin-bottom:10px"><summary>Past trips</summary><div id="pastTrips" style="margin-top:10px"></div></details>
+
+  </main>
+
+<footer><div class="wrap">
+    <span>Built by <b>Carlos [Last Name]</b></span>
+    <span><a href="index.html">Back to home</a></span>
+  </div></footer>
+
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var S=PB.state, $=PB.$, esc=PB.esc;
+  var PACK=["Home and away kit","Cleats / shoes","Shin guards and gear","Practice clothes","Recovery stuff (roller, bands)","Water bottle and snacks","Laptop and charger","Notes or books for work due","Phone charger and headphones","Student ID","Toiletries","Travel sweats"];
+
+  $("dayPick").innerHTML=PB.DAYS.map(function(d,i){ return '<label><input type="checkbox" name="days" value="'+i+'">'+d+'</label>'; }).join("");
+
+  $("tripForm").onsubmit=function(e){
+    e.preventDefault(); var f=new FormData(e.target);
+    var t={id:PB.uid(), name:String(f.get("name")).trim(), location:String(f.get("location")||"").trim(),
+      depart:f.get("depart"), departTime:f.get("departTime")||"", ret:f.get("ret"), retTime:f.get("retTime")||"", packed:{}};
+    if(t.ret<t.depart){ PB.toast("The return date has to be on or after the leave date."); return; }
+    S.trips.push(t); PB.save(); e.target.reset(); render();
+  };
+  $("classForm").onsubmit=function(e){
+    e.preventDefault(); var f=new FormData(e.target);
+    var days=f.getAll("days").map(Number);
+    if(!days.length){ PB.toast("Pick at least one day the class meets."); return; }
+    if(PB.mins(f.get("end"))<=PB.mins(f.get("start"))){ PB.toast("End time has to be after start time."); return; }
+    S.classes.push({id:PB.uid(), course:String(f.get("course")).trim(), prof:String(f.get("prof")||"").trim(), email:String(f.get("email")||"").trim(),
+      days:days, start:f.get("start"), end:f.get("end")});
+    PB.save(); e.target.reset(); render();
+  };
+
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-del]"); if(b){
+      var p=b.dataset.del.split(":"); S[p[0]]=S[p[0]].filter(function(x){return x.id!==p[1];}); PB.save(); render(); return;
+    }
+    var c=e.target.closest("[data-copy]"); if(c){
+      var ta=document.getElementById(c.dataset.copy); ta.select();
+      (navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(function(){ c.textContent="Copied"; },function(){ document.execCommand("copy"); c.textContent="Copied"; });
+      setTimeout(function(){ c.textContent="Copy"; },1500);
+    }
+  });
+  document.addEventListener("change",function(e){
+    var k=e.target.getAttribute && e.target.getAttribute("data-pack"); if(!k) return;
+    var p=k.split("|"), t=S.trips.find(function(x){return x.id===p[0];}); if(!t) return;
+    t.packed=t.packed||{}; t.packed[p[1]]=e.target.checked; PB.save();
+    e.target.parentNode.classList.toggle("got",e.target.checked);
+  });
+
+  function lastName(full){ var p=String(full||"").trim().split(/\s+/); return p[p.length-1]||""; }
+  function emailFor(trip, cls, dates, due){
+    var greet = cls.prof ? "Hi Professor "+lastName(cls.prof)+"," : "Hi Professor,";
+    var dateList = dates.map(PB.fmtDate).join(", ");
+    var body = greet+"\n\n"+
+      "I'm a student-athlete, and I'll be traveling with my team"+(trip.location?" to "+trip.location:"")+" ("+trip.name+")"+
+      ". Because of that I'll miss "+cls.course+" on "+dateList+".\n\n";
+    if(due.length){
+      body += "I also have "+due.map(function(a){ return a.title+" (due "+PB.fmtDate(a.due)+")"; }).join(" and ")+
+        " during the trip. I'm planning to turn "+(due.length>1?"them":"it")+" in before I leave. Please let me know if you'd like a different plan.\n\n";
+    }
+    body += "I'll get the notes from a classmate and catch up on anything I miss. Is there anything you'd like me to do before I leave?\n\nThank you,\n";
+    return {subject:cls.course+": missing class for team travel ("+dateList+")", body:body};
+  }
+
+  function tripCard(t, past){
+    var missed=PB.missedClasses(t), due=PB.dueDuringTrip(t);
+    var byClass={}; missed.forEach(function(m){ (byClass[m.cls.id]=byClass[m.cls.id]||{cls:m.cls,dates:[]}).dates.push(m.date); });
+    var groups=Object.keys(byClass).map(function(k){return byClass[k];});
+    var away=PB.daysUntil(t.depart);
+    var when = away>1 ? "Leaving in "+away+" days" : away===1 ? "Leaving tomorrow" : away===0 ? "Leaving today" : (t.ret>=PB.todayISO()?"On the road now":"Done");
+
+    var emails = groups.map(function(g,i){
+      var dueForClass = due.filter(function(a){ return a.course && g.cls.course && a.course.toLowerCase()===g.cls.course.toLowerCase(); });
+      var em=emailFor(t,g.cls,g.dates,dueForClass), taId="em-"+t.id+"-"+i;
+      var mailto="mailto:"+encodeURIComponent(g.cls.email||"")+"?subject="+encodeURIComponent(em.subject)+"&body="+encodeURIComponent(em.body);
+      return '<details><summary>Email for '+esc(g.cls.course)+(g.cls.prof?" ("+esc(g.cls.prof)+")":"")+'</summary>'+
+        '<p class="meta" style="margin:6px 0">Subject: '+esc(em.subject)+'</p>'+
+        '<textarea id="'+taId+'">'+esc(em.body)+'</textarea>'+
+        '<div style="display:flex;gap:8px;margin-top:6px"><a class="btn" href="'+mailto+'">Open in email</a><button class="btn alt" data-copy="'+taId+'">Copy</button></div>'+
+        (g.cls.email?'':'<p class="meta">Add the professor\'s email to this class to fill in the "To" line.</p>')+'</details>';
+    }).join("");
+
+    var packed=t.packed||{}, got=PACK.filter(function(p){return packed[p];}).length;
+
+    return '<div class="trip"><div class="top"><div><h2 style="margin:0">'+esc(t.name)+'</h2>'+
+      '<div class="meta">'+(t.location?esc(t.location)+" · ":"")+PB.fmtDate(t.depart)+(t.departTime?" "+PB.fmtTime(t.departTime):"")+' to '+PB.fmtDate(t.ret)+(t.retTime?" "+PB.fmtTime(t.retTime):"")+'</div></div>'+
+      '<div><span class="pill '+(past?"":"blue")+'">'+when+'</span><button class="x" data-del="trips:'+t.id+'" title="Remove trip">✕</button></div></div>'+
+      '<div class="cols">'+
+        '<div class="sub"><h3>Classes you\'ll miss</h3>'+(groups.length? '<ul class="list">'+groups.map(function(g){
+          return '<li><div><b>'+esc(g.cls.course)+'</b><div class="meta">'+g.dates.map(PB.fmtDate).join(", ")+' · '+PB.fmtTime(g.cls.start)+'</div></div></li>'; }).join("")+'</ul>'+emails
+          : '<div class="empty">'+(S.classes.length?"None. You're clear.":"Add your classes above to see what you'll miss.")+'</div>')+'</div>'+
+        '<div class="sub"><h3>Due during the trip</h3>'+(due.length? '<ul class="list">'+due.map(function(a){
+          return '<li><div><span class="ttl">'+esc(a.title)+'</span>'+PB.dueBadge(a)+'<div class="meta">'+(a.course?esc(a.course)+" · ":"")+PB.fmtDate(a.due)+'</div></div></li>'; }).join("")+'</ul>'
+          : '<div class="empty">Nothing due. <a href="assignments.html">Sync Canvas</a> to make sure.</div>')+'</div>'+
+        (past?'':'<div class="sub"><h3>Packing list · '+got+'/'+PACK.length+'</h3><div class="pack">'+PACK.map(function(p){
+          return '<label class="'+(packed[p]?"got":"")+'"><input type="checkbox" data-pack="'+t.id+'|'+esc(p)+'"'+(packed[p]?" checked":"")+'>'+esc(p)+'</label>'; }).join("")+'</div></div>')+
+      '</div></div>';
+  }
+
+  function render(){
+    $("classList").innerHTML=S.classes.map(function(c){
+      return '<li><div><b>'+esc(c.course)+'</b>'+(c.prof?' · '+esc(c.prof):'')+'<div class="meta">'+c.days.map(function(d){return PB.DAYS[d];}).join("/")+' '+PB.fmtTime(c.start)+' to '+PB.fmtTime(c.end)+(c.email?' · '+esc(c.email):'')+'</div></div>'+
+        '<button class="x" data-del="classes:'+c.id+'" title="Remove">✕</button></li>';
+    }).join("") || '<li class="empty">No classes yet.</li>';
+
+    var t0=PB.todayISO();
+    var up=S.trips.filter(function(t){return t.ret>=t0;}).sort(function(a,b){return a.depart<b.depart?-1:1;});
+    var past=S.trips.filter(function(t){return t.ret<t0;}).sort(function(a,b){return a.depart<b.depart?1:-1;});
+    $("trips").innerHTML=up.map(function(t){return tripCard(t,false);}).join("") || '<div class="card empty">No upcoming trips. Add one above.</div>';
+    $("pastTrips").innerHTML=past.map(function(t){return tripCard(t,true);}).join("");
+    $("pastWrap").style.display=past.length?"":"none";
+  }
+  render();
+})();
+</script>
+</body>
+</html>
