@@ -11,26 +11,18 @@
 <script>
 /* School colors: Gonzaga by default; pick another school (or your own colors) in the planner */
 var PB_SCHOOLS=[
-["Gonzaga","#041E42","#C8102E"],
-["Alabama","#9E1B32","#828A8F"],
-["BYU","#002E5D","#0062B8"],
-["LMU","#00345B","#AB0C2F"],
-["Michigan","#00274C","#FFCB05"],
-["North Carolina","#13294B","#4B9CD3"],
-["Notre Dame","#0C2340","#C99700"],
-["Ohio State","#BB0000","#666666"],
-["Oklahoma","#841617","#FDF9D8"],
-["Oregon","#154733","#FEE123"],
-["Oregon State","#DC4405","#000000"],
-["Pepperdine","#00205C","#EE7623"],
-["Saint Mary's","#06315B","#D80024"],
-["San Francisco","#00543C","#FDBB30"],
-["Stanford","#8C1515","#2E2D29"],
-["Texas","#BF5700","#333F48"],
-["UCLA","#2D68C4","#F2A900"],
-["USC","#990000","#FFC72C"],
-["Washington","#4B2E83","#B7A57A"],
-["Washington State","#981E32","#5E6A71"]
+["Gonzaga","#041E42","#C8102E","Washington"],
+["Eastern Washington","#A10022","#000000","Washington"],
+["Seattle U","#AA0000","#000000","Washington"],
+["Washington","#4B2E83","#B7A57A","Washington"],
+["Washington State","#981E32","#5E6A71","Washington"],
+["Oregon","#154733","#FEE123","Oregon"],
+["Oregon State","#DC4405","#000000","Oregon"],
+["Portland","#1E1656","#5E6A71","Oregon"],
+["Portland State","#154734","#A5ACAF","Oregon"],
+["Boise State","#0033A0","#FA4616","Idaho"],
+["Idaho","#191919","#F1B300","Idaho"],
+["Idaho State","#F47920","#000000","Idaho"]
 ];
 function pbMix(hex,amt){var n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255];return "#"+c.map(function(v){v=amt<0?v*(1+amt):v+(255-v)*amt;return ("0"+Math.round(v).toString(16)).slice(-2);}).join("");}
 function pbLum(hex){var n=parseInt(hex.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;}
@@ -257,7 +249,7 @@ input[type=color]{width:52px;padding:4px;cursor:pointer}
 <script>
 (function(){
   var sel=document.getElementById("schoolPick"), cc=document.getElementById("customColors"), c1=document.getElementById("c1"), c2=document.getElementById("c2");
-  sel.innerHTML=PB_SCHOOLS.map(function(s){return '<option>'+s[0]+'</option>';}).join("")+'<option value="__other">Other school (pick colors)</option>';
+  sel.innerHTML=["Washington","Oregon","Idaho"].map(function(st){return '<optgroup label="'+st+'">'+PB_SCHOOLS.filter(function(s){return s[3]===st;}).map(function(s){return '<option>'+s[0]+'</option>';}).join("")+'</optgroup>';}).join("")+'<option value="__other">Other school (pick colors)</option>';
   var known=PB_SCHOOLS.some(function(s){return s[0]===PB_SCHOOL.name;});
   sel.value=known?PB_SCHOOL.name:"__other";
   c1.value=PB_SCHOOL.p.toLowerCase(); c2.value=PB_SCHOOL.a.toLowerCase(); cc.hidden=known;
