@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Budget Planner for Student-Athletes</title>
-<meta name="description" content="A monthly budget planner for student-athletes: add your own groups and items (spending, bills, savings, debt), log what you spend, see what's left and get a warning before you go over.">
+<title>Budget Planner for College Students</title>
+<meta name="description" content="A monthly budget planner for college students: add your own groups and items (spending, bills, savings, debt), log what you spend, see what's left and get a warning before you go over.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
 <script>
@@ -207,7 +207,7 @@ footer b{color:var(--ink)}
 <header class="top"><div class="wrap">
   <a class="logo" href="planner.html" aria-label="Budget Planner home">
     <span class="mark">$</span>
-    <span><b>Budget Planner</b><small id="tagline">for student-athletes</small></span>
+    <span><b>Budget Planner</b><small id="tagline">for college students</small></span>
   </a>
   <div class="monthNav" aria-label="Month">
     <button id="prevM" aria-label="Previous month">‹</button><b id="monthLbl"></b><button id="nextM" aria-label="Next month">›</button>
@@ -220,10 +220,10 @@ footer b{color:var(--ink)}
 
 <datalist id="ideas">
   <option value="Rent"><option value="Utilities"><option value="Internet"><option value="Renters insurance">
-  <option value="Groceries"><option value="Eating out"><option value="Road trip food"><option value="Coffee and snacks"><option value="Meal plan extras">
+  <option value="Groceries"><option value="Eating out"><option value="Coffee and snacks"><option value="Meal plan extras">
   <option value="Gas"><option value="Uber and Lyft"><option value="Car payment"><option value="Car insurance"><option value="Parking"><option value="Bus pass"><option value="Trips home">
   <option value="Phone"><option value="Spotify"><option value="Netflix"><option value="Streaming">
-  <option value="Gear and equipment"><option value="Shoes"><option value="Recovery and supplements"><option value="Protein"><option value="Gym membership"><option value="Physical therapy">
+  <option value="Gym membership"><option value="Clubs and intramurals"><option value="Hobbies"><option value="Shoes">
   <option value="Books and supplies"><option value="Tech"><option value="Printing"><option value="Class fees">
   <option value="Clothes"><option value="Haircuts"><option value="Personal care"><option value="Health and copays"><option value="Laundry">
   <option value="Going out"><option value="Dates"><option value="Gifts"><option value="Concerts and events"><option value="Video games">
@@ -232,13 +232,13 @@ footer b{color:var(--ink)}
   <option value="Church or giving"><option value="Pet">
 </datalist>
 <datalist id="incIdeas">
-  <option value="Family"><option value="Summer job savings"><option value="Part-time job"><option value="Scholarship or stipend"><option value="Cost of attendance check"><option value="NIL"><option value="Financial aid refund"><option value="Birthday or gift money">
+  <option value="Family"><option value="Summer job savings"><option value="Part-time job"><option value="Scholarship"><option value="Work-study"><option value="Financial aid refund"><option value="Birthday or gift money">
 </datalist>
 
 <main class="wrap">
   <section class="start" id="start">
     <h1>Give every dollar <em>a job</em>.</h1>
-    <p>Between practice, travel and class, most student-athletes can't work much, and plenty don't get a stipend. Plan your month with the money you actually have, log what you spend, and see what's left before you go over.</p>
+    <p>Between classes, rent and everything else, most college students are working with a tight budget. Plan your month with the money you actually have, log what you spend, and see what's left before you go over.</p>
     <div class="opts">
       <div class="opt dark">
         <h2>Build it for my situation</h2>
@@ -250,8 +250,8 @@ footer b{color:var(--ink)}
             <label>Family<input type="number" min="0" step="1" data-src="Family" placeholder="$0"></label>
             <label>Summer job savings<input type="number" min="0" step="1" data-src="Summer job savings" placeholder="$0"></label>
             <label>Part-time job<input type="number" min="0" step="1" data-src="Part-time job" placeholder="$0"></label>
-            <label>Scholarship or stipend<input type="number" min="0" step="1" data-src="Scholarship or stipend" placeholder="$0"></label>
-            <label>NIL<input type="number" min="0" step="1" data-src="NIL" placeholder="$0"></label>
+            <label>Financial aid refund<input type="number" min="0" step="1" data-src="Financial aid refund" placeholder="$0"></label>
+            <label>Scholarship<input type="number" min="0" step="1" data-src="Scholarship" placeholder="$0"></label>
             <label>Other<input type="number" min="0" step="1" data-src="Other" placeholder="$0"></label>
           </div>
           <div class="q">2. Where do you live?</div>
@@ -300,7 +300,7 @@ footer b{color:var(--ink)}
         <div class="meter"><i id="sMeter" style="width:0%"></i></div>
         <div class="two">
           <div><b id="sDay">$0</b><span>safe per day</span></div>
-          <div><b id="sRoad">$0</b><span>on road trips</span></div>
+          <div><b id="sRoad">$0</b><span>on unplanned buys</span></div>
         </div>
       </section>
       <div id="alerts"></div>
@@ -311,7 +311,7 @@ footer b{color:var(--ink)}
           <div class="r"><input name="amount" id="txAmt" type="number" step="0.01" min="0" placeholder="$ amount" required aria-label="Amount"><input name="date" type="date" required aria-label="Date"></div>
           <input name="desc" placeholder="What was it? (optional)" aria-label="What was it">
           <select name="cat" id="txCat" required aria-label="Budget item"></select>
-          <div class="r" style="align-items:center"><label class="meta" style="display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" name="road" value="1"> Road trip</label><button class="btn">Add</button></div>
+          <div class="r" style="align-items:center"><label class="meta" style="display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" name="road" value="1"> Unplanned</label><button class="btn">Add</button></div>
         </form>
       </section>
       <section class="card">
@@ -352,12 +352,11 @@ footer b{color:var(--ink)}
     var food = live==="apt" ? [["Groceries",220,"spend",1],["Eating out",60,"spend",0]]
              : live==="dorm" ? [["Snacks and groceries",50,"spend",1],["Eating out",60,"spend",0]]
              : [["Snacks",30,"spend",1],["Eating out",60,"spend",0]];
-    food.push(["Extra food on road trips",25,"spend",1]);
     t.push(["Food",food]);
     t.push(["Getting around", car==="yes" ? [["Gas",70,"spend",1],["Car insurance",110,"bill",1],["Parking",15,"spend",0]] : [["Uber and Lyft",25,"spend",1],["Rides home",20,"spend",0]]]);
     t.push(["Bills and subscriptions",[["Phone",40,"bill",1],["Streaming",12,"bill",0]]]);
     t.push(["School",[["Books and supplies",25,"spend",1]]]);
-    t.push(["Training",[["Gear the team doesn't cover",20,"spend",0],["Recovery and supplements",20,"spend",0]]]);
+    t.push(["Clubs and hobbies",[["Gym or rec fees",15,"spend",0],["Club dues and hobbies",20,"spend",0]]]);
     t.push(["Personal",[["Haircuts and personal care",25,"spend",1],["Clothes",30,"spend",0]]]);
     t.push(["Fun",[["Going out",50,"spend",0]]]);
     t.push(["Savings",[["Emergency fund",25,"save",0]]]);
@@ -465,7 +464,7 @@ footer b{color:var(--ink)}
     var d=document.querySelector('#txForm input[name=date]'); if(!d.value) d.value=PB.todayISO();
 
     $("txList").innerHTML=mtx.slice().sort(function(a,b){return a.date<b.date?1:-1;}).map(function(t){
-      return '<li><div>'+esc(t.desc)+(t.road?'<span class="pill">road trip</span>':'')+'<div class="meta">'+PB.fmtDate(t.date)+' · '+esc(catName(t.cat))+'</div></div>'+
+      return '<li><div>'+esc(t.desc)+(t.road?'<span class="pill">unplanned</span>':'')+'<div class="meta">'+PB.fmtDate(t.date)+' · '+esc(catName(t.cat))+'</div></div>'+
         '<span style="white-space:nowrap">'+money(t.amount)+' <button class="x" data-act="delTx:'+t.id+'" aria-label="Remove">✕</button></span></li>';
     }).join("") || '<li class="empty">Nothing yet this month.</li>';
 
@@ -574,7 +573,7 @@ footer b{color:var(--ink)}
   function kind(){ if(TH.name==="Default") return "__default"; return TH_SCHOOLS.some(function(s){return s[0]===TH.name;}) ? TH.name : "__other"; }
   sel.value=kind();
   c1.value=TH.p.toLowerCase(); c2.value=TH.a.toLowerCase(); cc.hidden=(sel.value!=="__other");
-  function tag(){ var k=kind(); document.getElementById("tagline").textContent=(k==="__default"||k==="__other")?"for student-athletes":"for "+TH.name+" student-athletes"; }
+  function tag(){ var k=kind(); document.getElementById("tagline").textContent=(k==="__default"||k==="__other")?"for college students":"for "+TH.name+" students"; }
   function save(){ try{localStorage.setItem("budget-theme",JSON.stringify(TH));}catch(e){} thApply(TH); tag(); }
   sel.onchange=function(){
     if(sel.value==="__other"){ cc.hidden=false; TH={name:"Other",p:c1.value,a:c2.value}; }
