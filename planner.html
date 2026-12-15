@@ -66,7 +66,7 @@ button,input,select{font:inherit;color:inherit}
 input[type=color]{width:40px;height:38px;padding:3px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 
 /* controls */
-input,select{background:var(--card);border:1px solid var(--line);padding:8px 10px;border-radius:10px;min-height:40px;font-size:16px}
+input,select{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 10px;border-radius:10px;min-height:40px;font-size:16px}
 input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:1px}
 input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--brand);margin:0;flex:none}
 .btn{background:var(--brand);color:var(--on-brand);border:0;border-radius:11px;padding:0 16px;min-height:40px;font-weight:700;cursor:pointer}
@@ -162,6 +162,20 @@ ul.list li:last-child{border-bottom:0}
 .opt form{display:flex;gap:8px;flex-wrap:wrap}
 .opt input{flex:1 1 140px;border:0;min-height:46px;font-size:1.1rem}
 .opt .btn{min-height:46px}
+.opt .q{font-weight:700;font-size:.9rem;margin:14px 0 6px}
+.opt .q:first-of-type{margin-top:4px}
+.src{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.src label{display:grid;gap:3px;font-size:.8rem;opacity:.85}
+.src input{min-height:40px;font-size:1rem;border:0;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:0 12px;min-height:36px;font-size:.88rem;font-weight:600;cursor:pointer}
+.seg label:has(input:checked){background:var(--accent);color:var(--on-accent);border-color:transparent}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tot b{font:700 1.3rem var(--head)}
+.opts{align-items:start;grid-template-columns:1.5fr 1fr}
+#tplForm{display:block}
+.tot .btn{flex:none}
 
 footer{margin-top:30px;border-top:1px solid var(--line);background:var(--card)}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:18px;padding-bottom:22px;color:var(--muted);font-size:.9rem}
@@ -218,18 +232,41 @@ footer b{color:var(--ink)}
   <option value="Church or giving"><option value="Pet">
 </datalist>
 <datalist id="incIdeas">
-  <option value="Scholarship stipend"><option value="Cost of attendance"><option value="NIL deal"><option value="Part-time job"><option value="Family"><option value="Summer savings"><option value="Refund check">
+  <option value="Family"><option value="Summer job savings"><option value="Part-time job"><option value="Scholarship or stipend"><option value="Cost of attendance check"><option value="NIL"><option value="Financial aid refund"><option value="Birthday or gift money">
 </datalist>
 
 <main class="wrap">
   <section class="start" id="start">
     <h1>Give every dollar <em>a job</em>.</h1>
-    <p>Between practice, travel and class, most student-athletes don't have time for a job, so money gets tight. Plan your month, log what you spend, and see what's left before you go over.</p>
+    <p>Between practice, travel and class, most student-athletes can't work much, and plenty don't get a stipend. Plan your month with the money you actually have, log what you spend, and see what's left before you go over.</p>
     <div class="opts">
       <div class="opt dark">
-        <h2>Use the student-athlete template</h2>
-        <p>Type how much you get each month. You get a full budget with rent, food, road trips, gear and more, sized to fit.</p>
-        <form id="tplForm"><input type="number" id="tplAmt" min="1" step="1" placeholder="$ per month" required aria-label="Money per month"><button class="btn lime">Build it</button></form>
+        <h2>Build it for my situation</h2>
+        <p>Answer three quick questions and get a realistic starting budget. You can change everything after.</p>
+        <form id="tplForm">
+          <div class="q">1. Where does your money come from each month?</div>
+          <p style="margin:0 0 8px;font-size:.82rem">Fill in only what applies. Leave the rest blank.</p>
+          <div class="src">
+            <label>Family<input type="number" min="0" step="1" data-src="Family" placeholder="$0"></label>
+            <label>Summer job savings<input type="number" min="0" step="1" data-src="Summer job savings" placeholder="$0"></label>
+            <label>Part-time job<input type="number" min="0" step="1" data-src="Part-time job" placeholder="$0"></label>
+            <label>Scholarship or stipend<input type="number" min="0" step="1" data-src="Scholarship or stipend" placeholder="$0"></label>
+            <label>NIL<input type="number" min="0" step="1" data-src="NIL" placeholder="$0"></label>
+            <label>Other<input type="number" min="0" step="1" data-src="Other" placeholder="$0"></label>
+          </div>
+          <div class="q">2. Where do you live?</div>
+          <div class="seg">
+            <label><input type="radio" name="live" value="dorm" checked> Dorm with meal plan</label>
+            <label><input type="radio" name="live" value="apt"> Off-campus apartment</label>
+            <label><input type="radio" name="live" value="home"> At home</label>
+          </div>
+          <div class="q">3. Do you have a car?</div>
+          <div class="seg">
+            <label><input type="radio" name="car" value="no" checked> No</label>
+            <label><input type="radio" name="car" value="yes"> Yes</label>
+          </div>
+          <div class="tot"><span>Total: <b id="tplTot">$0</b> a month</span><button class="btn lime">Build my budget</button></div>
+        </form>
       </div>
       <div class="opt">
         <h2>Start from scratch</h2>
@@ -307,16 +344,25 @@ footer b{color:var(--ink)}
   var TYPES={spend:"Spending",bill:"Bill",save:"Savings",debt:"Debt"};
   function auto(c){ return c.type==="bill"||c.type==="save"||c.type==="debt"; }
 
-  var TEMPLATE=[
-    ["Housing",[["Rent",600,"bill"],["Utilities",60,"bill"]]],
-    ["Food",[["Groceries",200,"spend"],["Eating out",100,"spend"],["Road trip food",75,"spend"]]],
-    ["Transportation",[["Gas",60,"spend"],["Uber and Lyft",30,"spend"]]],
-    ["Bills and subscriptions",[["Phone",40,"bill"],["Streaming",20,"bill"]]],
-    ["Training",[["Gear and equipment",40,"spend"],["Recovery and supplements",30,"spend"]]],
-    ["Personal",[["Haircuts and personal care",30,"spend"],["Clothes",40,"spend"]]],
-    ["Fun",[["Going out",60,"spend"]]],
-    ["Savings",[["Emergency fund",50,"save"]]]
-  ];
+  // realistic starting budget, built from where you live and whether you drive
+  // [name, monthly amount, type, need?]  needs get funded first, extras get trimmed first
+  function buildTemplate(live, car){
+    var t=[];
+    if(live==="apt") t.push(["Housing",[["Rent (your share)",550,"bill",1],["Utilities",50,"bill",1],["Internet",25,"bill",1]]]);
+    var food = live==="apt" ? [["Groceries",220,"spend",1],["Eating out",60,"spend",0]]
+             : live==="dorm" ? [["Snacks and groceries",50,"spend",1],["Eating out",60,"spend",0]]
+             : [["Snacks",30,"spend",1],["Eating out",60,"spend",0]];
+    food.push(["Extra food on road trips",25,"spend",1]);
+    t.push(["Food",food]);
+    t.push(["Getting around", car==="yes" ? [["Gas",70,"spend",1],["Car insurance",110,"bill",1],["Parking",15,"spend",0]] : [["Uber and Lyft",25,"spend",1],["Rides home",20,"spend",0]]]);
+    t.push(["Bills and subscriptions",[["Phone",40,"bill",1],["Streaming",12,"bill",0]]]);
+    t.push(["School",[["Books and supplies",25,"spend",1]]]);
+    t.push(["Training",[["Gear the team doesn't cover",20,"spend",0],["Recovery and supplements",20,"spend",0]]]);
+    t.push(["Personal",[["Haircuts and personal care",25,"spend",1],["Clothes",30,"spend",0]]]);
+    t.push(["Fun",[["Going out",50,"spend",0]]]);
+    t.push(["Savings",[["Emergency fund",25,"save",0]]]);
+    return t;
+  }
 
   // older saves: turn flat categories into groups
   function migrate(){
@@ -427,18 +473,32 @@ footer b{color:var(--ink)}
   }
 
   // start options
+  function srcTotal(){ var t=0; document.querySelectorAll("[data-src]").forEach(function(x){ t+=Math.max(0,+x.value||0); }); return t; }
+  document.querySelectorAll("[data-src]").forEach(function(x){ x.addEventListener("input",function(){ $("tplTot").textContent=money(srcTotal()); }); });
   $("tplForm").onsubmit=function(e){ e.preventDefault();
-    var inc=+$("tplAmt").value; if(!(inc>0)) return;
-    var base=0; TEMPLATE.forEach(function(g){ g[1].forEach(function(i){ base+=i[1]; }); });
-    var k=Math.min(1,(inc*0.95)/base);
-    S.income.push({id:PB.uid(),name:"Scholarship stipend",amount:inc});
-    TEMPLATE.forEach(function(g){ var gid=PB.uid(); S.groups.push({id:gid,name:g[0]});
-      g[1].forEach(function(i){ S.cats.push({id:PB.uid(),name:i[0],limit:Math.round(i[1]*k),groupId:gid,type:i[2]}); }); });
-    PB.save(); render(); PB.toast("Your budget is ready. Rename, add or delete anything.");
+    var inc=srcTotal();
+    if(!(inc>0)){ PB.toast("Put in at least one amount for where your money comes from."); return; }
+    var live=(document.querySelector('input[name=live]:checked')||{}).value||"dorm";
+    var car=(document.querySelector('input[name=car]:checked')||{}).value||"no";
+    var tpl=buildTemplate(live,car), fixed=0, needs=0, wants=0;
+    function flexible(i){ return i[2]==="spend"||i[2]==="save"; }
+    tpl.forEach(function(g){ g[1].forEach(function(i){ if(!flexible(i)) fixed+=i[1]; else if(i[3]) needs+=i[1]; else wants+=i[1]; }); });
+    // bills stay real. Basics get funded first, extras get trimmed first.
+    // If even the basics don't fit, keep them at a realistic minimum and show the shortfall.
+    var avail=inc*0.97-fixed, kNeed=1, kWant=1;
+    if(avail < needs+wants){
+      if(avail >= needs){ kWant = wants>0 ? (avail-needs)/wants : 0; }
+      else { kWant=0; kNeed=Math.max(0.6, needs>0 ? avail/needs : 0); }
+    }
+    document.querySelectorAll("[data-src]").forEach(function(x){ var v=Math.max(0,+x.value||0); if(v>0) S.income.push({id:PB.uid(),name:x.dataset.src,amount:v}); });
+    tpl.forEach(function(g){ var gid=PB.uid(); S.groups.push({id:gid,name:g[0]});
+      g[1].forEach(function(i){ var fx=!(i[2]==="spend"||i[2]==="save"); S.cats.push({id:PB.uid(),name:i[0],limit:fx?i[1]:Math.round(i[1]*(i[3]?kNeed:kWant)),groupId:gid,type:i[2]}); }); });
+    PB.save(); render();
+    PB.toast(kNeed<1 ? "Heads up: your bills and basics cost more than you have coming in." : "Your budget is ready. Rename, add or delete anything.");
   };
   $("scratchBtn").onclick=function(){
     scratch=true;
-    S.income.push({id:PB.uid(),name:"Scholarship stipend",amount:0});
+    S.income.push({id:PB.uid(),name:"Money coming in",amount:0});
     S.groups.push({id:PB.uid(),name:"My spending"});
     PB.save(); focusNext='[data-f^="inc:"][data-f$=":amount"]'; render();
   };
